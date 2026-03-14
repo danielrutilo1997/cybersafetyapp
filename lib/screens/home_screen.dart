@@ -2,6 +2,7 @@ import 'package:cybersafetyapp/models/cyber_security_event.dart';
 import 'package:cybersafetyapp/services/news_service.dart';
 import 'package:cybersafetyapp/services/openai_service.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -63,6 +64,13 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchAndSummarizeArticles();
   }
 
+  Future<void> _launchUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Return your UI here (Scaffold with AppBar, body with ListView, etc.)
@@ -81,29 +89,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 final event = events![index];
                 return Card(
                   margin: EdgeInsets.all(8),
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          event.title,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                  child: InkWell(
+                    onTap: () => _launchUrl(event.url),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            event.title,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          event.summary ?? 'No summary available',
-                          style: TextStyle(fontSize: 14),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          event.publishedDate.toString(),
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
+                          SizedBox(height: 8),
+                          Text(
+                            event.summary ?? 'No summary available',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                          SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                event.publishedDate.toString(),
+                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                              Icon(Icons.open_in_new, size: 16, color: Colors.blue),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
